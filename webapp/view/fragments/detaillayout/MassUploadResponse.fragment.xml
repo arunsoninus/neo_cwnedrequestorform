@@ -1,0 +1,153 @@
+<core:FragmentDefinition xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns="sap.m" height="100%" xmlns:u="sap.ui.unified">
+	<Dialog showHeader="false" class="sapUiSizeCompact" contentWidth="100%" contentHeight="100%">
+		<customHeader>
+			<Bar>
+				<contentLeft>
+					<Title text="Mass Upload Response"/>
+				</contentLeft>
+				<contentRight>
+					<Button text="Export" icon="sap-icon://excel-attachment" press="onExportMassUploadResponse"/>
+				</contentRight>
+			</Bar>
+		</customHeader>
+		<MessageStrip text="Please note : Records under Success tab will be saved." type="Information" showIcon="true"
+			class="sapUiTinyMarginBeginEnd" visible="false"></MessageStrip>
+		<MessageStrip text="{AppModel>/oMassUploadMessage}" type="Error" showIcon="true" class="sapUiTinyMarginBeginEnd"
+			visible="{AppModel>/oMassUploadVisible}"></MessageStrip>
+		<MessageStrip text="{AppModel>/oMassUploadWMessage}" type="Warning" showIcon="true" class="sapUiTinyMarginBeginEnd"
+			visible="{AppModel>/oMassUploadWVisible}"></MessageStrip>
+		<MessageStrip text="{AppModel>/oMassUploadSMessage}" type="Success" showIcon="true" class="sapUiTinyMarginBeginEnd"
+			visible="{AppModel>/oMassUploadSVisible}"></MessageStrip>
+		<content>
+			<IconTabBar id="itbUpload" upperCase="false" expandable="false" select="onSelectUpload" class="sapUiResponsiveContentPadding">
+				<items>
+					<IconTabFilter text="Requests" key="request" tooltip="Requests" icon="sap-icon://activity-items" design="Horizontal">
+						<IconTabBar id="itb1" upperCase="false" select="onSelectIconStatus" expandable="false" selectedKey="{AppModel>/oMassSelectedKey}">
+							<items>
+								<IconTabFilter iconColor="Positive" visible="{AppModel>/oSuVisible}" text="Success" key="Success" tooltip="Success"></IconTabFilter>
+								<IconTabFilter iconColor="Critical" visible="{AppModel>/oWrVisible}" tooltip="Warning" text="Warning" key="Warning"></IconTabFilter>
+								<IconTabFilter iconColor="Negative" visible="{AppModel>/oErVisible}" tooltip="Error" text="Error" key="Error"></IconTabFilter>
+							</items>
+							<content>
+								<!--<ScrollContainer height="auto" width="100%" vertical="true" horizontal="true" focusable="false">-->
+								<Table id="fgTableResponse" inset="false" growing="true" growingThreshold="20" growingScrollToLoad="true"
+									sticky="ColumnHeaders,HeaderToolbar"
+									items="{path:'AppModel>/cwsRequest/createCWSRequest/massUploadFilter', sorter: { path: 'serialNo', descending: false},templateShareable:true}">
+									<columns>
+										<Column width="3.6rem" visible="{=${AppModel>/oErrorlabel}==='Error' }">
+											<Label design="Bold" text="Errors"/>
+										</Column>
+										<Column width="3.6rem" visible="{=${AppModel>/oErrorlabel}==='Warning' }">
+											<Label design="Bold" text=""/>
+										</Column>
+										<Column width="3rem" hAlign="Center">
+											<Label design="Bold" text="S.No"/>
+										</Column>
+										<Column width="5rem">
+											<Label design="Bold" text="Staff ID"/>
+										</Column>
+										<Column width="5rem">
+											<Label design="Bold" text="Staff Name"/>
+										</Column>
+										<Column width="8rem">
+											<Label design="Bold" text="Request Type / Sub-Type" wrapping="true"/>
+										</Column>
+										<Column width="8rem">
+											<Label design="Bold" text="Start Date"/>
+										</Column>
+										<Column width="8rem">
+											<Label design="Bold" text="End Date"/>
+										</Column>
+										<Column width="7rem" hAlign="Center">
+											<Label design="Bold" text="Duration" wrapping="true"/>
+										</Column>
+									</columns>
+									<items>
+										<ColumnListItem >
+											<cells>
+												<Button class="removeBorderButton sapUiNoContentPadding" icon="sap-icon://alert" text="{= ${AppModel>validationResults/}.length }"
+													visible="{= ${AppModel>validationResults/}.length > 0 }" type="Reject" press="onMessagePopoverPress($event,'E')"/>
+												<Button class="removeBorderButton sapUiNoContentPadding" icon="sap-icon://alert" text="{= ${AppModel>warningValidationResults/}.length }"
+													visible="{= ${AppModel>warningValidationResults/}.length > 0 }" type="Emphasized" press="onMessagePopoverPress($event,'W')"/>
+												<Text text="{AppModel>serialNo}"/>
+												<Text text="{AppModel>STAFF_ID}"/>
+												<Text text="{AppModel>FULL_NAME}"/>
+												<Text text="{AppModel>REQUEST_TYPE} / {AppModel>SUB_TYPE_DESC}"/>
+												<Text text="{ path: 'AppModel>START_DATE', formatter: '.formatter.dateFormatUTCone'}"/>
+												<Text text="{ path: 'AppModel>END_DATE', formatter: '.formatter.dateFormatUTCone'}"/>
+												<Text text="{ path: 'AppModel>DURATION_DAYS', formatter: '.formatter.decimalSeparator'}"/>
+											</cells>
+										</ColumnListItem>
+									</items>
+								</Table>
+								<!--	</ScrollContainer>-->
+							</content>
+						</IconTabBar>
+					</IconTabFilter>
+					<IconTabSeparator icon="sap-icon://open-command-field"/>
+					<IconTabFilter tooltip="Upload Zip" text="Upload Zip" enabled="{=!${AppModel>/oMassUploadVisible}}" key="uploadzip"
+						icon="sap-icon://attachment" design="Horizontal">
+						<FlexBox class="columns">
+							<FormattedText htmlText="{i18n>CwsRequest.AttachZipInfo1}{i18n>CwsRequest.AttachZipInfo2}">
+								<layoutData>
+									<FlexItemData growFactor="1" baseSize="0" backgroundDesign="Solid" styleClass="sapUiTinyMargin"/>
+								</layoutData>
+							</FormattedText>
+							<Table width="75%" class="tbacronym" items="{AppModel>/attachmentTypes}">
+								<headerToolbar>
+									<OverflowToolbar>
+										<Text class="acronymColor" text="{i18n>Attachment.Acronymtitle}" wrapping="true"/>
+										<ToolbarSpacer/>
+									</OverflowToolbar>
+								</headerToolbar>
+								<columns>
+									<Column>
+										<Text text="Document Type"/>
+									</Column>
+									<Column>
+										<Text text="Acronym"/>
+									</Column>
+								</columns>
+								<items>
+									<ColumnListItem>
+										<cells>
+											<Text text="{AppModel>CONFIG_VALUE}"/>
+											<Text text="{AppModel>REFERENCE_VALUE}"/>
+										</cells>
+									</ColumnListItem>
+								</items>
+								<layoutData>
+									<FlexItemData growFactor="1" baseSize="0" backgroundDesign="Solid" styleClass="sapUiTinyMargin"/>
+								</layoutData>
+							</Table>
+						</FlexBox>
+						<VBox >
+							<Title text="Upload" titleStyle="H5" class="sapUiSmallMarginBegin"/>
+							<HBox visible="{AppModel>/massUploader}" class="sapUiSmallMargin sapUiMediumMarginBegin">
+								<u:FileUploader width="100%" id="massClaimsUploadZip" placeholder="Upload Mass Requests..." uploadUrl="" fileType="zip"
+									typeMissmatch="handlefilezipTypemismatch" fileSizeExceed="handlefilesizeExceed" maximumFileSize="150" value="{ClaimRequest>/massUploadFile}"/>
+								<Button text="Upload File" type="Emphasized" press="onUploadZip" class="sapUiSmallMarginBegin"/>
+							</HBox>
+							<MessageStrip visible="false" class="sapUiLargeMarginTop"></MessageStrip>
+							<FormattedText id="uploadMsg" visible="false" class="sapMsgStripError" htmlText="{AppModel>/formattedText}"/>
+							<List id="oMassList" mode="Delete" delete="handleDeleteMassAttachment" enableBusyIndicator="true" visible="false">
+								<headerToolbar>
+									<OverflowToolbar>
+										<Title text="Upload Attachments"/>
+										<ToolbarSpacer/>
+									</OverflowToolbar>
+								</headerToolbar>
+								<StandardListItem title="{AppModel>/oMassuploadResponse/docName}" description="{AppModel>/oMassuploadResponse/message}"
+									icon="sap-icon://attachment-zip-file"/>
+							</List>
+						</VBox>
+					</IconTabFilter>
+				</items>
+			</IconTabBar>
+		</content>
+		<buttons>
+			<Button icon="sap-icon://activate" text="Submit" press="onPressSavemassrequest"></Button>
+			<Button text="Cancel" press="onPressmasscancel('S')"></Button>
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>

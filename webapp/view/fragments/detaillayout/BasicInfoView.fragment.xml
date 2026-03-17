@@ -1,0 +1,97 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form"
+	xmlns:u="sap.ui.unified" xmlns:tnt="sap.tnt">
+	<l:VerticalLayout width="100%">
+		<l:content>
+			<f:SimpleForm layout="ResponsiveGridLayout" editable="true" maxContainerCols="2" backgroundDesign="Solid" labelSpanL="3" emptySpanL="4"
+				emptySpanM="4" emptySpanS="0">
+				<f:content>
+					<core:Title text="Basic Information"/>
+					<Label text="Request Type" required="true"/>
+					<VBox>
+						<RadioButtonGroup id="rbg1" columns="1" class="sapUiMediumMarginBottom" select="onSelectRequestType" buttons="{AppModel>/requestTypes}">
+							<RadioButton
+								visible="{=(${AppModel>/cwsRequest/createCWSRequest/MIGRATED}==='MG' || ${AppModel>/cwsRequest/createCWSRequest/MIGRATED}==='MC') ? true: false}"
+								text="{AppModel>CONFIG_VALUE}" editable="{= (${AppModel>isSelectionEnabled} || ${AppModel>/isFormEditable})? true : false}"
+								selected="{AppModel>isSelected}" valueState="{AppModel>/cwsRequest/validationRequest/requestTypeVState}"/>
+						</RadioButtonGroup>
+						<RadioButtonGroup columns="1" class="sapUiMediumMarginBottom" select="onSelectRequestType"
+							buttons="{path:'AppModel>/requestTypes', filters: [{ path: 'CONFIG_KEY', operator: 'NE', value1: 'INT_CWS' }]}">
+							<RadioButton
+								visible="{=(${AppModel>/cwsRequest/createCWSRequest/MIGRATED}==='MG' || ${AppModel>/cwsRequest/createCWSRequest/MIGRATED}==='MC') ? false: true}"
+								text="{AppModel>CONFIG_VALUE}" editable="{= (${AppModel>isSelectionEnabled} || ${AppModel>/isFormEditable})? true : false}"
+								selected="{AppModel>isSelected}" valueState="{AppModel>/cwsRequest/validationRequest/requestTypeVState}"/>
+						</RadioButtonGroup>
+					</VBox>
+					<Label text="{AppModel>/cwsRequest/createCWSRequest/REQUEST_TYPE_DESC} Sub-Type" required="true"/>
+					<ComboBox showSecondaryValues="true" placeholder="Select Sub-Type" width="14em"
+						selectedKey="{AppModel>/cwsRequest/createCWSRequest/SUB_TYPE}" items="{ path: 'AppModel>/subTypes', templateShareable:false}"
+						editable="{AppModel>/isFormEditable}" valueState="{AppModel>/cwsRequest/validationRequest/subTypeVState}" change="onSubTypeChange">
+						<core:Item key="{AppModel>CONFIG_KEY}" text="{AppModel>CONFIG_VALUE}"/>
+					</ComboBox>
+					<core:Title text="Dates Selection"/>
+					<Label text="Start Date" required="true"/>
+					<DatePicker dateValue="{AppModel>/cwsRequest/createCWSRequest/START_DATE}" placeholder="Select Start Date.." valueFormat="yyyy-MM-dd"
+						displayFormat="dd MMM, yyyy" change="onChangeDatesNDuration" editable="{AppModel>/isFormEditable}"
+						valueState="{AppModel>/cwsRequest/validationRequest/startDateVState}"/>
+					<Label text="End Date" required="true"/>
+					<DatePicker dateValue="{AppModel>/cwsRequest/createCWSRequest/END_DATE}" placeholder="Select End Date.." valueFormat="yyyy-MM-dd"
+						displayFormat="dd MMM, yyyy" change="onChangeDatesNDuration" editable="{AppModel>/isFormEditable}"
+						valueState="{AppModel>/cwsRequest/validationRequest/endDateVState}"/>
+					<Label text="Actual days of {AppModel>/cwsRequest/createCWSRequest/REQUEST_TYPE_DESC}" required="true"/>
+					<VBox>
+						<Input placeholder="Enter Actual days..."
+							value="{path:'AppModel>/cwsRequest/createCWSRequest/DURATION_DAYS', type: 'sap.ui.model.type.Float', formatOptions: { minFractionDigits: 2, preserveDecimals: false }}"
+							change="onChangeDatesNDuration($event, 'DR')" editable="{AppModel>/isFormEditable}"
+							valueState="{AppModel>/cwsRequest/validationRequest/durationVState}"/>
+						<Text text="(enter in days where 1 day = 8 hrs)"/>
+					</VBox>
+					<!--	<Label/>
+					<VBox>
+						<FormattedText htmlText="{AppModel>/durationWarning}" visible="{= ${AppModel>/durationWarning} ? true : false}"/>
+					</VBox>-->
+				</f:content>
+			</f:SimpleForm>
+			<!--	<FormattedText htmlText="{i18n>CwsRequest.SubType.Teaching.Message}"
+				visible="{=${AppModel>/cwsRequest/createCWSRequest/SUB_TYPE} === 'ST01' ? true : false}"/>-->
+			<FormattedText htmlText="{AppModel>/durationWarning}" visible="{= ${AppModel>/durationWarning} ? true : false}"/>
+			<Table inset="false"
+				items="{ path: 'AppModel>/cwsRequest/createCWSRequest/durationSplitList', sorter: { path: 'YEAR' }, templateShareable:false }">
+				<infoToolbar>
+					<Toolbar active=" true">
+						<Label text="Duration (in Years)"/>
+					</Toolbar>
+				</infoToolbar>
+				<columns>
+					<Column hAlign="Center" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+						<Text text="Year"/>
+					</Column>
+					<Column hAlign="Center" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+						<Text text="Start Date"/>
+					</Column>
+					<Column hAlign="Center" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+						<Text text="End Date"/>
+					</Column>
+					<Column hAlign="Center" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+						<Text text="Actual days of CW/NED" wrapping="true"/>
+					</Column>
+					<Column hAlign="Center" minScreenWidth="Tablet" demandPopin="true" popinDisplay="Inline">
+						<Text text="Total Utilization (by Year)" wrapping="true"/>
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem vAlign="Middle">
+						<cells>
+							<ObjectIdentifier title="{AppModel>YEAR}"/>
+							<DatePicker dateValue="{AppModel>START_DATE}" valueFormat="yyyy-MM-dd" displayFormat="dd MMM, yyyy" editable="false"/>
+							<DatePicker dateValue="{AppModel>END_DATE}" valueFormat="yyyy-MM-dd" displayFormat="dd MMM, yyyy" editable="false"/>
+							<Input valueState="{AppModel>/durationState}"
+								value="{path:'AppModel>DURATION', type: 'sap.ui.model.type.Float', formatOptions: { minFractionDigits: 2, preserveDecimals: false }}"
+								editable="{AppModel>/isFormEditable}" change="onEnterFormatAmount"/>
+							<Text text="{AppModel>TOTAL_UTILIZATION_YR}"/>
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</l:content>
+	</l:VerticalLayout>
+</core:FragmentDefinition>

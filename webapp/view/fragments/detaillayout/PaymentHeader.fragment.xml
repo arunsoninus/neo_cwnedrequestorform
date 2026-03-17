@@ -1,0 +1,49 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form"
+	xmlns:u="sap.ui.unified">
+	<l:VerticalLayout width="100%">
+		<l:content>
+			<IconTabBar id="idPaymentIconTabBar" selectedKey="{AppModel>/paymenticonTabBarSelectedKey}" select="onSelectPaymentIconFilter"
+				class="sapUiResponsiveContentPadding" headerMode="Inline">
+				<items>
+					<IconTabFilter icon="sap-icon://payment-approval" text="Agreed Payments" key="AgreedPayments"
+						count="{= ${AppModel>/cwsRequest/createCWSRequest/paymentList/}.length}" tooltip="Agreed Payment">
+						<OverflowToolbar>
+							<MessageStrip
+								visible="{=(${AppModel>/cwsRequest/createCWSRequest/durationSplitList/}.length >1 &amp;&amp; ${AppModel>/isFormEditable}) ? true : false }"
+								type="Information" class="sapUiSmallMargin removeBorder" showIcon="true"
+								text="Please click on the 'Add Payment', if you are scheduled to receive payments for more than 1 year."/>
+							<ToolbarSpacer/>
+							<Button tooltip="Add Payment" icon="sap-icon://add" text="Add Payment" type="Transparent" press="onPressAddPayment"
+								visible="{AppModel>/isFormEditable}"/>
+							<!--<Button tooltip="Delete" icon="sap-icon://delete" text="Delete" type="Reject" press="onPressDeletePayment"-->
+							<!--	visible="{AppModel>/isFormEditable}"/>-->
+						</OverflowToolbar>
+						<l:VerticalLayout width="100%" content="{AppModel>/cwsRequest/createCWSRequest/paymentList}">
+							<l:content>
+								<core:Fragment fragmentName="nus.edu.sg.cwsnedapwrequest.view.fragments.detaillayout.PaymentsFormDisplay" type="XML"/>
+							</l:content>
+						</l:VerticalLayout>
+					</IconTabFilter>
+					<IconTabFilter
+						visible="{= (${AppModel>/cwsRequest/createCWSRequest/receivedPaymentList/}.length > 0 || ${AppModel>/showEditButtonApproved})? true : false}"
+						icon="sap-icon://receipt" text="Received Payments" key="ReceivedPayments"
+						count="{= ${AppModel>/cwsRequest/createCWSRequest/receivedPaymentList/}.length}" tooltip="Received Payments">
+						<OverflowToolbar>
+							<MessageStrip visible="{=(${AppModel>/cwsRequest/createCWSRequest/paymentList/0/REMUNERATION_TYPE} !== ${i18n>CwsRequest.Rmn.Monetary}) ? true : false }" type="Information"
+								class="sapUiSmallMargin removeBorder" showIcon="true"
+								text="If your Agreed Payment was in Stocks/Shares/Stock Options, please update the Received Payment when converted to monetary form."/>
+							<ToolbarSpacer/>
+							<Button tooltip="Add Receivables" icon="sap-icon://add" type="Transparent" press="onPressAddReceivedPayment"
+								visible="{= ${AppModel>/cwsRequest/createCWSRequest/REQUEST_STATUS}=== '38' ? ${AppModel>/showEditButtonApproved} : false}"/>
+						</OverflowToolbar>
+						<l:VerticalLayout width="100%" content="{AppModel>/cwsRequest/createCWSRequest/receivedPaymentList}">
+							<l:content>
+								<core:Fragment fragmentName="nus.edu.sg.cwsnedapwrequest.view.fragments.detaillayout.PaymentsFormDisplay" type="XML"/>
+							</l:content>
+						</l:VerticalLayout>
+					</IconTabFilter>
+				</items>
+			</IconTabBar>
+		</l:content>
+	</l:VerticalLayout>
+</core:FragmentDefinition>

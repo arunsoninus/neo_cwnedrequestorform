@@ -1,0 +1,57 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form"
+	xmlns:u="sap.ui.unified" xmlns:tnt="sap.tnt">
+	<l:VerticalLayout width="100%">
+		<l:content>
+			<f:SimpleForm layout="ResponsiveGridLayout" editable="true" maxContainerCols="2" backgroundDesign="Solid" labelSpanL="4" emptySpanL="2"
+				emptySpanM="2" emptySpanS="0">
+				<f:content>
+					<core:Title text="Client and Work Details"/>
+					<Label text="University-Level Unit of Engaging Department"
+						visible="{= ${AppModel>/cwsRequest/createCWSRequest/REQUEST_TYPE} === 'INT_CWS' ? true : false}"/>
+					<Text text="{AppModel>/cwsRequest/createCWSRequest/ULU_T}"
+						visible="{= ${AppModel>/cwsRequest/createCWSRequest/REQUEST_TYPE} === 'INT_CWS' ? true : false}"/>
+					<Label text="Faculty/Department-Level Unit of Engaging Department"
+						visible="{= ${AppModel>/cwsRequest/createCWSRequest/REQUEST_TYPE} === 'INT_CWS' ? true : false}"/>
+					<Text text="{AppModel>/cwsRequest/createCWSRequest/FDLU_T}"
+						visible="{= ${AppModel>/cwsRequest/createCWSRequest/REQUEST_TYPE} === 'INT_CWS' ? true : false}"/>
+					<Label text="Client Name" required="true"/>
+					<Input placeholder="Enter Client Name.." value="{AppModel>/cwsRequest/createCWSRequest/CLIENT_NAME}" maxLength="200"
+						editable="{AppModel>/isFormEditable}" valueState="{AppModel>/cwsRequest/validationRequest/clientnameVState}"/>
+					<!--<Input value="{AppModel>/cwsRequest/createCWSRequest/clientName}"/>-->
+					<Label text="Client Location" required="true"/>
+					<ComboBox showSecondaryValues="true" placeholder="Select Location.." valueState="{AppModel>/cwsRequest/validationRequest/locationVState}"
+						selectedKey="{AppModel>/cwsRequest/createCWSRequest/LOCATION}" items="{AppModel>/locations}" editable="{AppModel>/isFormEditable}">
+						<core:Item key="{AppModel>CONFIG_KEY}" text="{AppModel>CONFIG_VALUE}"/>
+					</ComboBox>
+					<Label text="During or After Office Hours" required="true"/>
+					<ComboBox showSecondaryValues="true" placeholder="Select.." selectedKey="{AppModel>/cwsRequest/createCWSRequest/WORK_HOURS}"
+						items="{AppModel>/workTypes}" editable="{AppModel>/isFormEditable}" valueState="{AppModel>/cwsRequest/validationRequest/workHoursVState}"
+						change="changeOfficeHours">
+						<core:Item key="{AppModel>CONFIG_KEY}" text="{AppModel>CONFIG_VALUE}"/>
+					</ComboBox>
+					<Label text="Time Off Required (enter in days where 1 day = 8 hrs)"
+						required="{=${AppModel>/cwsRequest/createCWSRequest/WORK_HOURS}==='WT02' ? true : ${AppModel>/cwsRequest/createCWSRequest/WORK_HOURS}==='WT03' ? true : false}"/>
+					<Input class="sapUiSmallMarginTop" placeholder="Enter Time off.." value="{path:'AppModel>/cwsRequest/createCWSRequest/TIME_OFF_REQD'}"
+						change="onAmountChange" editable="{AppModel>/isFormEditable}" valueState="{AppModel>/cwsRequest/validationRequest/vStateTimeoff}"
+						enabled="{= ${AppModel>/cwsRequest/createCWSRequest/WORK_HOURS}==='WT01' ? false : true}" type="Number"/>
+					<Label text="Details of Work" wrapping="true" required="true"/>
+					<TextArea placeholder="Enter Details of Work.." showExceededText="{AppModel>/isFormEditable}"
+						value="{AppModel>/cwsRequest/createCWSRequest/WORK_DETAILS}" rows="5" maxLength="2000" editable="{AppModel>/isFormEditable}"
+						liveChange="handleLiveChangeTa" valueState="{AppModel>/cwsRequest/validationRequest/workDetailsVState}"/>
+					<core:Title text="Property Usage Details"/>
+					<Label text="Usage of NUS Property and/or Services" required="true"/>
+					<ComboBox showSecondaryValues="true" placeholder="Select Usage.." selectedKey="{AppModel>/cwsRequest/createCWSRequest/PROPERTY_USAGE}"
+						items="{path:'AppModel>/levyList', sorter: { path: 'CONFIG_VALUE' }, templateShareable:false}" change="onChangePropertyUsage"
+						editable="{AppModel>/isFormEditable}" valueState="{AppModel>/cwsRequest/validationRequest/propertyUsageVState}">
+						<core:Item key="{AppModel>CONFIG_KEY}" text="{AppModel>CONFIG_VALUE}"/>
+					</ComboBox>
+					<Label text="Details of NUS Property and/or Services Used" wrapping="true"
+						required="{=${AppModel>/cwsRequest/createCWSRequest/PROPERTY_USAGE}!=='LVY03'}"/>
+					<TextArea placeholder="Enter Details of Property and/or Services used.." showExceededText="{AppModel>/isFormEditable}"
+						value="{AppModel>/cwsRequest/createCWSRequest/PROPERTY_DETAILS}" valueState="{AppModel>/cwsRequest/validationRequest/propertyDetailsVState}"
+						rows="3" maxLength="255" editable="{AppModel>/isFormEditable}" liveChange="handleLiveChangeTa"/>
+				</f:content>
+			</f:SimpleForm>
+		</l:content>
+	</l:VerticalLayout>
+</core:FragmentDefinition>
